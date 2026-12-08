@@ -1,0 +1,22 @@
+flowchart TB
+    CLIENTS["Remote clients"]
+    subgraph WG["WireGuard Full Tunnel"]
+        WGCLIENT["WireGuard client<br/>default route through tunnel"]
+        WGNET["10.30.0.0/24"]
+        WGGW["Configured WireGuard egress gateway"]
+        WGCLIENT --> WGNET --> WGGW
+    end
+    subgraph OVPN["OpenVPN Full Tunnel"]
+        OVCLIENT["OpenVPN client<br/>default route through tunnel"]
+        OVNET["10.0.8.0/24"]
+        OVPNGW["Configured OpenVPN egress gateway"]
+        OVCLIENT --> OVNET --> OVPNGW
+    end
+    INTERNET["External network / Internet"]
+    CLIENTS --> WGCLIENT
+    CLIENTS --> OVCLIENT
+    WGGW --> INTERNET
+    OVPNGW --> INTERNET
+    NOTE["Two independent Full Tunnel implementations.<br/>Separate routing, firewall, NAT and DNS validation."]
+    WG --- NOTE
+    OVPN --- NOTE

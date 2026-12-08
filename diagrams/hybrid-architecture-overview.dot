@@ -1,0 +1,24 @@
+digraph HybridArchitecture {
+ graph [rankdir=LR, bgcolor="white", pad="0.35", nodesep="0.55", ranksep="0.85", splines=ortho, fontname="Arial", labelloc="t", label="HYBRID HOMELAB & CLOUD ARCHITECTURE", fontsize=24, fontcolor="#172B4D"];
+ node [shape=box, style="rounded,filled", fontname="Arial", fontsize=12, margin="0.18,0.12", color="#8AA4C8", fillcolor="#F3F7FC", fontcolor="#172B4D"];
+ edge [fontname="Arial", fontsize=10, color="#526987", penwidth=1.7, arrowsize=0.8];
+ subgraph cluster_local { label="ON-PREMISES HOMELAB  |  VMware Workstation"; fontsize=16; fontname="Arial"; color="#7B9BC5"; style="rounded"; bgcolor="#F7FAFE";
+  vmnet [label="Virtual Networks\nLAN / isolated segments", fillcolor="#E8F0FC"];
+  fw [label="pfSense\nFirewall • Routing • VPN", fillcolor="#DCEBFA"];
+  zbx [label="Zabbix Server\nCentral monitoring", fillcolor="#E7F5EE", color="#6BA889"];
+  graf [label="Grafana\nOperational dashboards", fillcolor="#FFF2DF", color="#D6A45C"];
+  vmnet -> fw [label="Virtual network connectivity"];
+  fw -> zbx [label="SNMP / ICMP"];
+  zbx -> graf [label="Zabbix data source"];
+ }
+ subgraph cluster_cloud { label="ORACLE CLOUD INFRASTRUCTURE"; fontsize=16; fontname="Arial"; color="#C49A75"; style="rounded"; bgcolor="#FFFAF5";
+  vcn [label="OCI Virtual Cloud Network\n10.20.0.0/16", fillcolor="#FFF0E2", color="#D6A45C"];
+  ubuntu [label="Ubuntu Server\nPrivate instance", fillcolor="#F2F5F8"];
+  agent [label="Zabbix Agent 2\nHost metrics", fillcolor="#E7F5EE", color="#6BA889"];
+  vcn -> ubuntu -> agent;
+ }
+ fw -> vcn [dir=both, label="WireGuard\nEncrypted site-to-site link", color="#2476B8", fontcolor="#2476B8", penwidth=2.4];
+ zbx -> agent [dir=both, label="Monitoring over routed VPN path", color="#368A68", fontcolor="#368A68"];
+ client [label="Remote VPN Client\nOpenVPN", fillcolor="#F1EAFE", color="#9A83C7"];
+ client -> fw [dir=both, label="Remote access\nUDP service", color="#8064B5", fontcolor="#8064B5"];
+}

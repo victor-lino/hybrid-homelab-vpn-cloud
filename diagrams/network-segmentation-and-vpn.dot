@@ -1,0 +1,28 @@
+digraph NetworkSegmentation {
+ graph [rankdir=TB, bgcolor="white", pad="0.35", nodesep="0.5", ranksep="0.65", splines=ortho, fontname="Arial", labelloc="t", label="NETWORK SEGMENTATION & VPN PATHS", fontsize=24, fontcolor="#172B4D"];
+ node [shape=box, style="rounded,filled", fontname="Arial", fontsize=12, margin="0.18,0.12", color="#8AA4C8", fillcolor="#F3F7FC", fontcolor="#172B4D"];
+ edge [fontname="Arial", fontsize=10, color="#526987", penwidth=1.6, arrowsize=0.8];
+ internet [label="Internet / External Networks", fillcolor="#F2F5F8"];
+ pfs [label="pfSense Gateway\nFirewall • NAT • Routing", fillcolor="#DCEBFA"];
+ internet -> pfs;
+ subgraph cluster_local { label="LOCAL VIRTUAL ENVIRONMENT"; fontsize=15; fontname="Arial"; color="#7B9BC5"; style="rounded"; bgcolor="#F7FAFE";
+  lan [label="Homelab LAN\n192.168.244.0/24", fillcolor="#E8F0FC"];
+  sec [label="SecurityLab\n192.168.250.0/24\nIsolated segment", fillcolor="#FCECEC", color="#C98282"];
+  ovpn [label="OpenVPN remote access\n10.0.8.0/24", fillcolor="#F1EAFE", color="#9A83C7"];
+  zbx [label="Zabbix Server\n192.168.244.128", fillcolor="#E7F5EE", color="#6BA889"];
+  graf [label="Grafana\nDashboard UI", fillcolor="#FFF2DF", color="#D6A45C"];
+  lan -> zbx -> graf;
+ }
+ subgraph cluster_cloud { label="ORACLE CLOUD"; fontsize=15; fontname="Arial"; color="#C49A75"; style="rounded"; bgcolor="#FFFAF5";
+  vcn [label="OCI VCN\n10.20.0.0/16", fillcolor="#FFF0E2", color="#D6A45C"];
+  wg [label="WireGuard overlay\n10.30.0.0/24", fillcolor="#E5F1FC", color="#5C91C5"];
+  vm [label="Ubuntu instance\n10.20.1.122\nZabbix Agent 2", fillcolor="#F2F5F8"];
+  vcn -> vm;
+ }
+ pfs -> lan [label="LAN interface"];
+ pfs -> sec [label="Dedicated isolated interface", color="#B66B6B", fontcolor="#B66B6B"];
+ pfs -> ovpn [dir=both, label="Remote-access service", color="#8064B5", fontcolor="#8064B5"];
+ pfs -> wg [dir=both, label="Encrypted WireGuard tunnel", color="#2476B8", fontcolor="#2476B8", penwidth=2.4];
+ wg -> vcn [label="Routed hybrid connectivity", color="#2476B8", fontcolor="#2476B8"];
+ zbx -> vm [dir=both, label="Agent monitoring path", color="#368A68", fontcolor="#368A68"];
+}

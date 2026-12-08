@@ -1,0 +1,23 @@
+flowchart LR
+    subgraph LOCAL["On-premises / VMware Homelab"]
+        PC["Admin workstation"]
+        VM["VMware Workstation"]
+        PFS["pfSense Firewall<br/>Routing / Segmentation"]
+        ZBX["Zabbix Server<br/>192.168.244.128"]
+        GRAF["Grafana"]
+        VM --> PFS
+        PFS --> ZBX
+        ZBX --> GRAF
+    end
+
+    subgraph CLOUD["Oracle Cloud Infrastructure"]
+        OCI["Ubuntu Server<br/>10.20.1.122"]
+        WG["WireGuard Gateway<br/>wg0 / 10.30.0.1"]
+        OCI --- WG
+    end
+
+    WG <-->|"WireGuard Full Tunnel"| PFS
+    PFS <-->|"OpenVPN Full Tunnel<br/>UDP 1195 / TUN"| CLIENT["VPN Client"]
+    PC --> VM
+    OCI -->|"Zabbix Agent 2"| ZBX
+    PFS -->|"SNMP"| ZBX
